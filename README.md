@@ -1,11 +1,36 @@
-<div align="center">
+# SevaVaani — Voice-First Health Companion
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Responsive React + TypeScript application with full-stack API state management, 6-language support (English, Hindi, Telugu, Tamil, Malayalam, Kannada), Web Speech voice interaction, GPS clinic lookup, hospital indoor audio wayfinding, and caregiver alerts.
 
-  <h1>Built with AI Studio</h2>
+## Project Structure
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- `src/` — Modular React frontend (`components/`, `hooks/`, `i18n/`, `services/`, `types/`)
+- `server.ts` — Integrated Express + Vite full-stack server (port `3000`)
+- `backend/main.py` — Standalone FastAPI backend (port `8000`) with identical `/api/*` endpoints for local IDE & GitHub deployment
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Running Locally in Your IDE
 
-</div>
+### Option A: React + FastAPI Backend (Recommended for Python/FastAPI workflow)
+
+1. Install and start the FastAPI backend:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   pip install -r backend/requirements.txt
+   uvicorn backend.main:app --reload --port 8000
+   ```
+
+2. In a second terminal, install Node dependencies and start Vite proxying `/api` to FastAPI:
+   ```bash
+   npm install
+   VITE_API_TARGET=http://localhost:8000 npx vite --port=3000 --host=0.0.0.0
+   ```
+
+### Option B: Integrated Node/Express Full-Stack
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.

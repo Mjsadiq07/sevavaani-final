@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SevaVaani — Voice-First Health Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #ea580c;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --zoom: 1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: calc(16px * var(--zoom)); }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', 'Noto Sans Kannada', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 6.5rem;
+    }
+    /* Sticky Accessibility & Emergency Top Bar */
+    .a11y-bar {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.6rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .lang-group, .zoom-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 0.38rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 2.3rem;
+    }
+    .pill-btn.active {
+      background: #14b8a6;
+      border-color: #14b8a6;
+      color: #042f2e;
+    }
+    .emergency-strip {
+      background: #fef2f2;
+      border-bottom: 2px solid #fecaca;
+      padding: 0.55rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .sos-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.9rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .mic-status-bar {
+      background: #eff6ff;
+      border-bottom: 1.5px solid #bfdbfe;
+      padding: 0.5rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    /* Auth / Onboarding Screen */
+    .auth-wrapper {
+      max-width: 560px;
+      margin: 1.25rem auto;
+      padding: 0 1rem;
+    }
+    .auth-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 1.35rem;
+      padding: 1.4rem;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    }
+    .auth-hero {
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      color: #fff;
+      border-radius: 1rem;
+      padding: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: #f1f5f9;
+      padding: 0.35rem;
+      border-radius: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 0.65rem;
+      border-radius: 0.7rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .field-group {
+      margin-bottom: 0.85rem;
+    }
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+    .input-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .text-input, .select-input {
+      width: 100%;
+      padding: 0.72rem 0.85rem;
+      border-radius: 0.8rem;
+      border: 1.5px solid var(--border);
+      font-size: 0.98rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .text-input:focus, .select-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+    .voice-fill-btn {
+      background: #f0fdfa;
+      border: 1.5px solid #14b8a6;
+      color: var(--primary-dark);
+      border-radius: 0.8rem;
+      padding: 0.68rem 0.8rem;
+      font-size: 1.05rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      min-height: 2.85rem;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    @media (max-width: 520px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .header-card {
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      color: #fff;
+      border-radius: 1.25rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .app-icon-badge {
+      width: 3.3rem;
+      height: 3.3rem;
+      border-radius: 1rem;
+      background: #fff;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+    .action-chip {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.85rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+      min-height: 3rem;
+    }
+    .action-chip:hover { background: rgba(255,255,255,0.24); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 0.7rem 0.45rem;
+      border-radius: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 3.2rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.15rem;
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+    }
+    /* Voice Orb */
+    .voice-stage {
+      text-align: center;
+      padding: 1.25rem 0.75rem;
+    }
+    .mic-orb {
+      width: 6.2rem;
+      height: 6.2rem;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 30% 30%, #14b8a6, #0f766e);
+      color: #fff;
+      font-size: 2.3rem;
+      cursor: pointer;
+      box-shadow: 0 0 0 10px rgba(20, 184, 166, 0.18);
+      transition: transform 0.2s;
+    }
+    .mic-orb.listening {
+      background: radial-gradient(circle at 30% 30%, #f97316, #dc2626);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 22px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .audio-meter {
+      width: 220px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin: 0.65rem auto 0;
+      overflow: hidden;
+    }
+    .audio-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #14b8a6, #ea580c);
+      transition: width 0.08s linear;
+    }
+    .speech-box {
+      margin-top: 1rem;
+      background: #f0fdfa;
+      border: 2px solid #99f6e4;
+      border-radius: 1rem;
+      padding: 0.9rem;
+      text-align: left;
+    }
+    .sample-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      justify-content: center;
+      margin-top: 0.85rem;
+    }
+    .prompt-pill {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 999px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 2.6rem;
+    }
+    .med-item, .doc-item {
+      border: 1.5px solid var(--border);
+      border-radius: 0.95rem;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .pill-visual {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-top: 0.3rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 0.8rem;
+      padding: 0.65rem 1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      min-height: 2.9rem;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 2px solid var(--primary);
+      border-radius: 0.8rem;
+      padding: 0.55rem 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 2.8rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Floating App Icon & Emergency Bubble */
+    .floating-dock {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .float-app-btn {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 0.65rem 1.05rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 1.5rem;
+      padding: 1.35rem;
+      box-shadow: 0 -10px 35px rgba(0,0,0,0.3);
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+    }
+    .key-btn {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 0.85rem;
+      padding: 0.75rem 0.4rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+    .key-btn small { display: block; font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+    .hidden { display: none !important; }
+    code.cmd-box {
+      display: block;
+      background: #0f172a;
+      color: #5eead4;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.6rem;
+      font-size: 0.82rem;
+      margin: 0.45rem 0;
+      user-select: all;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Accessibility Bar: 6 Languages + Zoom In/Out -->
+  <div class="a11y-bar">
+    <div class="lang-group" id="langButtons">
+      <button class="pill-btn active" onclick="setLang('en')">English</button>
+      <button class="pill-btn" onclick="setLang('hi')">हिन्दी</button>
+      <button class="pill-btn" onclick="setLang('te')">తెలుగు</button>
+      <button class="pill-btn" onclick="setLang('ta')">தமிழ்</button>
+      <button class="pill-btn" onclick="setLang('ml')">മലയാളം</button>
+      <button class="pill-btn" onclick="setLang('kn')">ಕನ್ನಡ</button>
+    </div>
+    <div class="zoom-group">
+      <span id="lblZoom" style="font-size:0.8rem;font-weight:700;">Text Size:</span>
+      <button class="pill-btn" onclick="changeZoom(-0.15)">A-</button>
+      <span id="zoomVal" style="font-size:0.85rem;font-weight:800;min-width:2.7rem;text-align:center;">100%</span>
+      <button class="pill-btn" onclick="changeZoom(0.15)">A+</button>
+    </div>
+  </div>
+
+  <!-- Microphone Permission & Hardware Diagnostic Strip -->
+  <div class="mic-status-bar">
+    <span id="micHardwareStatus" style="font-weight:700;color:#1e3a8a;">🎙️ Mic Status: Checking browser permission...</span>
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+      <button class="btn-primary" style="min-height:2.1rem;padding:0.3rem 0.75rem;font-size:0.82rem;" onclick="requestMicAccess()">🔓 Enable Microphone</button>
+      <button class="btn-outline" style="min-height:2.1rem;padding:0.3rem 0.75rem;font-size:0.82rem;" onclick="openModal('micHelpModal')">🛠️ Fix Blocked Mic</button>
+    </div>
+  </div>
+
+  <!-- Emergency Bar (Always reachable) -->
+  <div class="emergency-strip">
+    <span id="lblEmergency" style="font-weight:800;color:#991b1b;font-size:0.9rem;">🚨 Emergency Helplines:</span>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <a href="tel:108" class="sos-btn">🚑 108 Ambulance</a>
+      <a href="tel:112" class="sos-btn">🆘 112 National SOS</a>
+      <button class="sos-btn" style="background:#1e293b;" onclick="openModal('idModal')">🪪 <span id="lblIdBtn">Elder Emergency ID</span></button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SCREEN 1: USER REGISTRATION / LOGIN WELCOME GATE          -->
+  <!-- ========================================================= -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="app-icon-badge">🩺</div>
+        <div>
+          <h1 style="margin:0;font-size:1.35rem;">SevaVaani</h1>
+          <p id="authHeroSub" style="margin:0.2rem 0 0;font-size:0.88rem;opacity:0.95;">Welcome! Please enter your details to personalize reminders & emergency care.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabRegisterMode" onclick="setAuthMode('register')">📝 New Registration</button>
+        <button class="auth-tab" id="tabLoginMode" onclick="setAuthMode('login')">🔑 Existing User Login</button>
+      </div>
+
+      <!-- REGISTRATION FORM -->
+      <form id="registerForm" onsubmit="submitRegistration(event)">
+        <div class="field-group">
+          <label class="field-label" id="lblRegName">Full Name (Patient / Elder) *</label>
+          <div class="input-row">
+            <input class="text-input" id="regName" required placeholder="e.g., Smt. Lakshmi Devi" />
+            <button type="button" class="voice-fill-btn" title="Speak Name" onclick="voiceFill('regName')">🎙️</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label" id="lblRegAge">Age *</label>
+            <input class="text-input" id="regAge" type="number" min="1" max="120" required placeholder="e.g., 72" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblRegBlood">Blood Group *</label>
+            <select class="select-input" id="regBlood">
+              <option value="O+">O+ Positive</option>
+              <option value="O-">O- Negative</option>
+              <option value="A+">A+ Positive</option>
+              <option value="A-">A- Negative</option>
+              <option value="B+">B+ Positive</option>
+              <option value="B-">B- Negative</option>
+              <option value="AB+">AB+ Positive</option>
+              <option value="AB-">AB- Negative</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="lblRegEmail">Email Address (for Family Reports & Backup) *</label>
+          <div class="input-row">
+            <input class="text-input" id="regEmail" type="email" required placeholder="e.g., lakshmi.family@gmail.com" />
+            <button type="button" class="voice-fill-btn" title="Speak Email" onclick="voiceFill('regEmail')">🎙️</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label" id="lblRegPhone">Mobile Number *</label>
+            <input class="text-input" id="regPhone" type="tel" required placeholder="e.g., +91 98450 12345" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblRegCity">Home City / Area *</label>
+            <div class="input-row">
+              <input class="text-input" id="regCity" required placeholder="e.g., Indiranagar, Bengaluru" />
+              <button type="button" class="voice-fill-btn" title="Speak City" onclick="voiceFill('regCity')">🎙️</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="lblRegConditions">Health Conditions & Allergies (Optional)</label>
+          <div class="input-row">
+            <input class="text-input" id="regConditions" placeholder="e.g., Blood Pressure, Diabetes • Allergic to Penicillin" />
+            <button type="button" class="voice-fill-btn" title="Speak Conditions" onclick="voiceFill('regConditions')">🎙️</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label" id="lblRegCareName">Family Caregiver Name *</label>
+            <input class="text-input" id="regCareName" required placeholder="e.g., Rajesh (Son)" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="lblRegCarePhone">Caregiver Emergency Phone *</label>
+            <input class="text-input" id="regCarePhone" type="tel" required placeholder="e.g., +91 98765 43210" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%;font-size:1.05rem;margin-top:0.35rem;" id="btnRegSubmit">✅ Save Profile & Enter SevaVaani</button>
+      </form>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="hidden" onsubmit="submitLogin(event)">
+        <div class="field-group">
+          <label class="field-label" id="lblLoginEmail">Registered Email or Mobile Number *</label>
+          <div class="input-row">
+            <input class="text-input" id="loginIdentifier" required placeholder="e.g., lakshmi.family@gmail.com" />
+            <button type="button" class="voice-fill-btn" onclick="voiceFill('loginIdentifier')">🎙️</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" id="lblLoginName">Your First Name *</label>
+          <input class="text-input" id="loginName" required placeholder="e.g., Lakshmi Devi" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;font-size:1.05rem;" id="btnLoginSubmit">🔓 Login to SevaVaani</button>
+      </form>
+
+      <div style="margin-top:0.9rem;padding-top:0.8rem;border-top:1px dashed var(--border);text-align:center;">
+        <button type="button" class="prompt-pill" onclick="fillDemoUser()" id="btnDemoFill">⚡ 1-Tap Demo Profile (Lakshmi Devi, Bengaluru)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SCREEN 2: MAIN SEVAVAANI VOICE HEALTH APPLICATION         -->
+  <!-- ========================================================= -->
+  <div id="mainAppScreen" class="container hidden">
+    <div class="header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="app-icon-badge" title="SevaVaani App Icon">🩺</div>
+          <div>
+            <h1 id="appTitle" style="margin:0;font-size:1.45rem;">SevaVaani</h1>
+            <p id="appSubtitle" style="margin:0.15rem 0 0;opacity:0.92;font-size:0.92rem;">Voice-First Health Companion for Indian Families</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button class="action-chip" onclick="readFullScreen()" id="btnReadScreen">🔊 Read Screen</button>
+          <button class="action-chip" onclick="logoutToProfile()" id="btnEditProfile">👤 Profile / Logout</button>
+        </div>
+      </div>
+
+      <div id="userBanner" style="margin-top:0.85rem;background:rgba(0,0,0,0.22);padding:0.65rem 0.9rem;border-radius:0.85rem;font-size:0.9rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;">
+        <span id="welcomeUserText">🙏 Namaste, <strong>Smt. Lakshmi Devi</strong> (74 yrs • O+)</span>
+        <span id="welcomeUserEmail">📧 lakshmi.family@gmail.com • 📍 Bengaluru</span>
+      </div>
+
+      <div class="quick-actions">
+        <button class="action-chip" onclick="triggerWakePopup()" id="btnWakeDemo">🎙️ Say "Hey SevaVaani"</button>
+        <button class="action-chip" onclick="openModal('callModal')" id="btnCallAccess">📞 Call 1800-SEVA-VAANI</button>
+        <button class="action-chip" onclick="detectLocation()" id="btnGpsTop">📍 Near Me Doctors</button>
+        <button class="action-chip" onclick="simulateOutboundCall()" id="btnDoseCall">⏰ 8 AM Dose Call</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('home')" id="tabHome">💊 At Home</button>
+      <button class="tab-btn" onclick="switchTab('transit')" id="tabTransit">🏥 Nearby Doctors</button>
+      <button class="tab-btn" onclick="switchTab('hospital')" id="tabHospital">🧭 In Hospital</button>
+      <button class="tab-btn" onclick="switchTab('caregiver')" id="tabCaregiver">👨‍👩‍👧 Caregiver</button>
+    </div>
+
+    <!-- Voice Assistant Stage with Live Audio Meter + Type Fallback -->
+    <div class="card voice-stage">
+      <button class="mic-orb" id="micOrb" onclick="toggleVoice()">🎙️</button>
+      <div class="audio-meter" title="Live Microphone Volume Level">
+        <div class="audio-meter-fill" id="audioMeterFill"></div>
+      </div>
+      <p id="micStatus" style="font-weight:700;margin:0.6rem 0 0.25rem;">Tap microphone or say "Hey SevaVaani"</p>
+      <div id="liveTranscript" style="font-size:0.88rem;color:#0f766e;font-weight:700;min-height:1.2rem;"></div>
+
+      <!-- Direct Text/Command Input Box (Works even if PC has no microphone hardware) -->
+      <div class="input-row" style="max-width:520px;margin:0.75rem auto 0;">
+        <input class="text-input" id="manualCommandInput" placeholder="Or type/dictate your question here (e.g., Which tablet after breakfast?)" onkeydown="if(event.key==='Enter') runManualCommand()" />
+        <button class="btn-primary" onclick="runManualCommand()">Ask</button>
+      </div>
+
+      <div class="sample-prompts" id="samplePrompts"></div>
+
+      <div class="speech-box">
+        <div style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);" id="lblAssistant">SevaVaani Speaks:</div>
+        <div id="assistantReply" style="font-size:1.05rem;font-weight:600;margin-top:0.25rem;">Namaste! Ask me about your medicines, child vaccinations, or nearby doctors.</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: AT HOME -->
+    <div id="panel-home" class="card">
+      <h2 id="hdrMeds" style="margin-top:0;font-size:1.15rem;">Today's Medicines & Vaccinations</h2>
+      <div id="medList"></div>
+    </div>
+
+    <!-- TAB 2: IN TRANSIT / NEARBY DOCTORS -->
+    <div id="panel-transit" class="card hidden">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.85rem;">
+        <h2 id="hdrDoctors" style="margin:0;font-size:1.15rem;">Nearby Doctors & Clinics</h2>
+        <button class="btn-primary" onclick="detectLocation()" id="btnDetectLoc">📍 Allow GPS Location</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.85rem;">
+        <button class="prompt-pill" onclick="loadPresetLocation('Indiranagar, Bengaluru', 12.9784, 77.6408)">Bengaluru (Indiranagar)</button>
+        <button class="prompt-pill" onclick="loadPresetLocation('T. Nagar, Chennai', 13.0418, 80.2341)">Chennai (T. Nagar)</button>
+        <button class="prompt-pill" onclick="loadPresetLocation('Jubilee Hills, Hyderabad', 17.4326, 78.4071)">Hyderabad (Jubilee Hills)</button>
+        <button class="prompt-pill" onclick="loadPresetLocation('MG Road, Kochi', 9.9756, 76.2827)">Kochi (MG Road)</button>
+        <button class="prompt-pill" onclick="loadPresetLocation('Lajpat Nagar, Delhi', 28.5677, 77.2433)">Delhi (Lajpat Nagar)</button>
+      </div>
+      <p id="locStatus" style="font-weight:700;color:var(--primary-dark);margin:0.4rem 0 0.85rem;">Showing clinics near your registered city</p>
+      <div id="doctorList"></div>
+    </div>
+
+    <!-- TAB 3: IN HOSPITAL -->
+    <div id="panel-hospital" class="card hidden">
+      <h2 id="hdrWayfinding" style="margin-top:0;font-size:1.15rem;">Hospital Indoor Audio Navigation</h2>
+      <div id="wayfindingList"></div>
+    </div>
+
+    <!-- TAB 4: CAREGIVER -->
+    <div id="panel-caregiver" class="card hidden">
+      <h2 id="hdrCaregiver" style="margin-top:0;font-size:1.15rem;">Caregiver Dashboard & Missed-Dose Loop</h2>
+      <div id="caregiverProfileBox" style="background:#f8fafc;border:1.5px solid var(--border);border-radius:0.9rem;padding:0.8rem;margin-bottom:0.9rem;font-size:0.92rem;"></div>
+      <p id="caregiverDesc" style="color:var(--muted);">Add medicines with visual pill descriptions so elders recognize tablets without reading English labels.</p>
+      <div style="display:grid;gap:0.6rem;margin-bottom:0.85rem;">
+        <input id="inMedName" placeholder="Medicine Name (e.g., Telma 40)" class="text-input" />
+        <input id="inMedVisual" placeholder="Visual Shape & Color (e.g., Small white round tablet)" class="text-input" />
+        <input id="inMedTime" placeholder="Timing (e.g., 8:00 AM After Breakfast)" class="text-input" />
+        <button class="btn-primary" onclick="addMedicine()" id="btnAddMed">+ Save Medicine Reminder</button>
+      </div>
+      <button class="sos-btn" style="width:100%;justify-content:center;padding:0.75rem;" onclick="triggerMissedAlert()" id="btnMissedTest">⚠️ Simulate 2x Missed Dose Family Alert</button>
+    </div>
+  </div>
+
+  <!-- Persistent Floating App Icon & Emergency Quick Bubble -->
+  <div class="floating-dock">
+    <button class="sos-btn" style="border-radius:999px;padding:0.65rem 0.95rem;box-shadow:0 8px 24px rgba(0,0,0,0.28);" onclick="openModal('idModal')">🆘 SOS</button>
+    <button class="float-app-btn" onclick="triggerWakePopup()">🩺 Hey SevaVaani</button>
+  </div>
+
+  <!-- MODAL 1: "Hey SevaVaani" Google-Assistant Style Wake Pop-Up -->
+  <div class="modal-backdrop" id="wakeModal" onclick="if(event.target===this) closeModal('wakeModal')">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="width:4rem;height:4rem;border-radius:1.1rem;background:#0f766e;color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 0.65rem;">🩺</div>
+      <h3 id="wakeTitle" style="margin:0;font-size:1.3rem;">Hi, I'm SevaVaani!</h3>
+      <p id="wakePrompt" style="color:var(--muted);margin:0.4rem 0 1rem;">Listening... Say "Which tablet after lunch?" or "Find nearby doctor"</p>
+      <div style="display:grid;gap:0.55rem;">
+        <button class="btn-primary" onclick="closeModal('wakeModal'); enterAppIfNeeded(); toggleVoice();">🎙️ Speak Now (Request Mic)</button>
+        <button class="btn-outline" onclick="closeModal('wakeModal'); enterAppIfNeeded(); switchTab('transit'); detectLocation();">📍 Find Nearest Doctor</button>
+        <button class="sos-btn" style="justify-content:center;" onclick="closeModal('wakeModal'); openModal('idModal');">🚨 Emergency Medical Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Access Through Call (1800 Toll-Free & 2G Keypad Simulator) -->
+  <div class="modal-backdrop" id="callModal" onclick="if(event.target===this) closeModal('callModal')">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="background:#0f172a;color:#fff;border-radius:1rem;padding:0.9rem;">
+        <div style="font-size:0.8rem;color:#5eead4;font-weight:700;">CONNECTED • VOICE + KEYPAD IVR</div>
+        <div style="font-size:1.25rem;font-weight:800;margin:0.2rem 0;">1800-SEVA-VAANI</div>
+        <div id="ivrOutput" style="font-size:0.9rem;color:#e2e8f0;margin-top:0.35rem;">"Welcome to SevaVaani. Press 1 for Today's Medicine, 2 for Nearest Doctor, 9 for 108 Ambulance."</div>
+      </div>
+      <div class="keypad-grid">
+        <button class="key-btn" onclick="pressIvr('1')">1<small>Medicines</small></button>
+        <button class="key-btn" onclick="pressIvr('2')">2<small>Near Doctor</small></button>
+        <button class="key-btn" onclick="pressIvr('3')">3<small>Call Family</small></button>
+        <button class="key-btn" onclick="pressIvr('4')">4<small>Vaccines</small></button>
+        <button class="key-btn" onclick="pressIvr('5')">5<small>Hospital Desk</small></button>
+        <button class="key-btn" style="background:#fee2e2;border-color:#fca5a5;color:#991b1b;" onclick="pressIvr('9')">9<small>108 SOS</small></button>
+      </div>
+      <button class="sos-btn" style="margin-top:0.85rem;width:100%;justify-content:center;" onclick="closeModal('callModal')">📵 End Call</button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Dynamic Elder Emergency Medical ID Card -->
+  <div class="modal-backdrop" id="idModal" onclick="if(event.target===this) closeModal('idModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;color:#991b1b;">🪪 Elder Emergency Medical ID</h3>
+        <button class="prompt-pill" onclick="closeModal('idModal')">✕</button>
+      </div>
+      <div id="emergencyIdDetails" style="background:#fef2f2;border:2px solid #fecaca;border-radius:1rem;padding:0.9rem;margin:0.8rem 0;line-height:1.65;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
+        <button class="btn-primary" onclick="readEmergencyIdAloud()">🔊 Read ID Aloud</button>
+        <a href="tel:108" class="sos-btn" style="justify-content:center;">🚑 Dial 108 Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Microphone Troubleshooting & Localhost Guide -->
+  <div class="modal-backdrop" id="micHelpModal" onclick="if(event.target===this) closeModal('micHelpModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">🛠️ How to Enable Microphone Access</h3>
+        <button class="prompt-pill" onclick="closeModal('micHelpModal')">✕</button>
+      </div>
+      <div style="font-size:0.9rem;line-height:1.55;margin-top:0.75rem;color:#334155;">
+        <p style="margin-top:0;"><strong>1. Browser Address Bar:</strong> Click the <strong>🔒 Lock / Tune icon</strong> on the left side of your Chrome/Edge address bar → set <strong>Microphone = Allow</strong> → Reload.</p>
+        <p><strong>2. Why <code>file://</code> sometimes blocks Mic:</strong> Chrome & Edge restrict microphone permissions on local <code>file:///</code> files. Run this 1-line command in your <strong>Downloads</strong> folder to open it on <code>http://localhost:8000</code> with full microphone support:</p>
+        <code class="cmd-box">python -m http.server 8000</code>
+        <p style="margin-bottom:0.4rem;">Then open <strong>http://localhost:8000/SevaVaani-v4.html</strong> in Chrome or Edge.</p>
+        <p style="margin-bottom:0;"><strong>3. Windows Privacy Check:</strong> Press <code>Win + I</code> → <em>Privacy &amp; security → Microphone</em> → ensure <strong>Let desktop apps access your microphone</strong> is ON.</p>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:0.9rem;" onclick="closeModal('micHelpModal'); requestMicAccess();">🎙️ Test Microphone Again</button>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        code: 'en-IN',
+        authHeroSub: 'Welcome! Please enter your details to personalize reminders & emergency care.',
+        tabRegisterMode: '📝 New Registration',
+        tabLoginMode: '🔑 Existing User Login',
+        lblRegName: 'Full Name (Patient / Elder) *',
+        lblRegAge: 'Age *',
+        lblRegBlood: 'Blood Group *',
+        lblRegEmail: 'Email Address (for Family Reports & Backup) *',
+        lblRegPhone: 'Mobile Number *',
+        lblRegCity: 'Home City / Area *',
+        lblRegConditions: 'Health Conditions & Allergies (Optional)',
+        lblRegCareName: 'Family Caregiver Name *',
+        lblRegCarePhone: 'Caregiver Emergency Phone *',
+        btnRegSubmit: '✅ Save Profile & Enter SevaVaani',
+        btnLoginSubmit: '🔓 Login to SevaVaani',
+        subtitle: 'Voice-First Health Companion for Indian Families',
+        readScreen: '🔊 Read Screen',
+        editProfile: '👤 Profile / Logout',
+        wakeDemo: '🎙️ Say "Hey SevaVaani"',
+        callAccess: '📞 Call 1800-SEVA-VAANI',
+        gpsTop: '📍 Near Me Doctors',
+        doseCall: '⏰ 8 AM Dose Call',
+        tabHome: '💊 At Home',
+        tabTransit: '🏥 Nearby Doctors',
+        tabHospital: '🧭 In Hospital',
+        tabCaregiver: '👨‍👩‍👧 Caregiver',
+        micStatus: 'Tap microphone or say "Hey SevaVaani"',
+        hdrMeds: "Today's Medicines & Vaccinations",
+        hdrDoctors: 'Nearby Doctors & Clinics',
+        hdrWayfinding: 'Hospital Indoor Audio Navigation',
+        hdrCaregiver: 'Caregiver Dashboard & Missed-Dose Loop',
+        prompts: [
+          'Which tablet do I take after breakfast?',
+          'Find a doctor open right now near me',
+          'Where is Desk 4 for blood tests?',
+          'When is baby Aarav next vaccination?'
+        ],
+        meds: [
+          { name: 'Telma 40 (Blood Pressure)', visual: '⚪ Small white round tablet', time: '8:00 AM • After Breakfast' },
+          { name: 'Metformin 500 (Diabetes)', visual: '🟡 Oval yellow tablet', time: '8:30 PM • After Dinner' },
+          { name: 'Baby Aarav • Polio & DPT Booster', visual: '💉 Child Immunization Due', time: 'This Friday • Primary Health Centre' }
+        ],
+        wayfinding: [
+          { step: '🧪 Blood Test Lab (Desk 4)', dir: 'Walk straight 20 meters past the main pharmacy, turn left at the green pillar.' },
+          { step: '🩺 General OPD Room 12', dir: 'Take the ramp on your right to First Floor, second door on the left.' },
+          { step: '💊 Free Jan Aushadhi Pharmacy', dir: 'Ground floor near Gate 2 exit, next to registration counter.' }
+        ]
+      },
+      hi: {
+        code: 'hi-IN',
+        authHeroSub: 'स्वागत है! दवा रिमाइंडर और आपातकालीन मदद के लिए अपनी जानकारी भरें।',
+        tabRegisterMode: '📝 नया पंजीकरण',
+        tabLoginMode: '🔑 लॉगिन करें',
+        lblRegName: 'पूरा नाम (मरीज / बुजुर्ग) *',
+        lblRegAge: 'उम्र *',
+        lblRegBlood: 'ब्लड ग्रुप *',
+        lblRegEmail: 'ईमेल पता (रिपोर्ट और बैकअप के लिए) *',
+        lblRegPhone: 'मोबाइल नंबर *',
+        lblRegCity: 'शहर / इलाका *',
+        lblRegConditions: 'बीमारी या एलर्जी (यदि हो)',
+        lblRegCareName: 'परिवार के देखभालकर्ता का नाम *',
+        lblRegCarePhone: 'आपातकालीन फोन नंबर *',
+        btnRegSubmit: '✅ प्रोफ़ाइल सेव करें और ऐप खोलें',
+        btnLoginSubmit: '🔓 सेवावाणी में लॉगिन करें',
+        subtitle: 'भारतीय परिवारों के लिए आवाज़-आधारित स्वास्थ्य साथी',
+        readScreen: '🔊 स्क्रीन सुनें',
+        editProfile: '👤 प्रोफ़ाइल / लॉगआउट',
+        wakeDemo: '🎙️ बोलें "हे सेवावाणी"',
+        callAccess: '📞 कॉल 1800-SEVA-VAANI',
+        gpsTop: '📍 पास के डॉक्टर',
+        doseCall: '⏰ सुबह 8 बजे दवा कॉल',
+        tabHome: '💊 घर पर',
+        tabTransit: '🏥 पास के डॉक्टर',
+        tabHospital: '🧭 अस्पताल में',
+        tabCaregiver: '👨‍👩‍👧 देखभालकर्ता',
+        micStatus: 'माइक दबाएं या "हे सेवावाणी" बोलें',
+        hdrMeds: 'आज की दवाइयाँ और टीकाकरण',
+        hdrDoctors: 'पास के डॉक्टर और क्लिनिक',
+        hdrWayfinding: 'अस्पताल के अंदर आवाज़ से रास्ता',
+        hdrCaregiver: 'परिवार डैशबोर्ड और छूटी दवा अलर्ट',
+        prompts: [
+          'नाश्ते के बाद कौन सी गोली लेनी है?',
+          'मेरे पास अभी खुला डॉक्टर खोजें',
+          'खून की जांच के लिए डेस्क 4 कहाँ है?',
+          'बच्चे का अगला टीका कब है?'
+        ],
+        meds: [
+          { name: 'Telma 40 (ब्लड प्रेशर)', visual: '⚪ छोटी सफेद गोल गोली', time: 'सुबह 8:00 • नाश्ते के बाद' },
+          { name: 'Metformin 500 (शुगर)', visual: '🟡 अंडाकार पीली गोली', time: 'रात 8:30 • खाने के बाद' },
+          { name: 'बच्चे आरव का पोलियो टीका', visual: '💉 बच्चों का टीकाकरण', time: 'इस शुक्रवार • प्राथमिक स्वास्थ्य केंद्र' }
+        ],
+        wayfinding: [
+          { step: '🧪 ब्लड टेस्ट लैब (डेस्क 4)', dir: 'मुख्य दवा दुकान से 20 मीटर सीधे चलें, हरे खंभे से बाएं मुड़ें।' },
+          { step: '🩺 जनरल ओपीडी कमरा 12', dir: 'दाईं ओर के रैंप से पहली मंजिल पर जाएं, बाईं ओर दूसरा दरवाजा।' },
+          { step: '💊 जन औषधि फार्मेसी', dir: 'भूतल पर गेट 2 के पास, पंजीकरण काउंटर के बगल में।' }
+        ]
+      },
+      te: {
+        code: 'te-IN',
+        authHeroSub: 'స్వాగతం! మందుల రిమైండర్లు మరియు అత్యవసర సహాయం కోసం మీ వివరాలు నమోదు చేయండి.',
+        tabRegisterMode: '📝 కొత్త రిజిస్ట్రేషన్',
+        tabLoginMode: '🔑 లాగిన్',
+        lblRegName: 'పూర్తి పేరు *',
+        lblRegAge: 'వయస్సు *',
+        lblRegBlood: 'బ్లడ్ గ్రూప్ *',
+        lblRegEmail: 'ఈమెయిల్ చిరునామా *',
+        lblRegPhone: 'మొబైల్ నంబర్ *',
+        lblRegCity: 'నగరం / ప్రాంతం *',
+        lblRegConditions: 'ఆరోగ్య సమస్యలు / అలెర్జీలు',
+        lblRegCareName: 'కుటుంబ సభ్యుని పేరు *',
+        lblRegCarePhone: 'అత్యవసర ఫోన్ నంబర్ *',
+        btnRegSubmit: '✅ వివరాలు సేవ్ చేసి యాప్ తెరవండి',
+        btnLoginSubmit: '🔓 సేవావాణిలోకి లాగిన్ అవ్వండి',
+        subtitle: 'భారతీయ కుటుంబాల కోసం వాయిస్ ఆరోగ్య సహాయకుడు',
+        readScreen: '🔊 స్క్రీన్ వినండి',
+        editProfile: '👤 ప్రొఫైల్ / లాగౌట్',
+        wakeDemo: '🎙️ "హే సేవావాణి" అనండి',
+        callAccess: '📞 కాల్ 1800-SEVA-VAANI',
+        gpsTop: '📍 దగ్గరలోని డాక్టర్లు',
+        doseCall: '⏰ ఉదయం 8 గం. మందు కాల్',
+        tabHome: '💊 ఇంట్లో',
+        tabTransit: '🏥 దగ్గర డాక్టర్లు',
+        tabHospital: '🧭 ఆసుపత్రిలో',
+        tabCaregiver: '👨‍👩‍👧 కుటుంబం',
+        micStatus: 'మైక్ నొక్కండి లేదా "హే సేవావాణి" అనండి',
+        hdrMeds: 'నేటి మందులు & టీకాలు',
+        hdrDoctors: 'దగ్గరలోని డాక్టర్లు & క్లినిక్‌లు',
+        hdrWayfinding: 'ఆసుపత్రి లోపల వాయిస్ దారి చూపింపు',
+        hdrCaregiver: 'కుటుంబ సభ్యుల డ్యాష్‌బోర్డ్',
+        prompts: [
+          'టిఫిన్ తర్వాత ఏ బిళ్ళ వేసుకోవాలి?',
+          'నా దగ్గర ఇప్పుడు తెరిచి ఉన్న డాక్టర్ ఎవరు?',
+          'రక్త పరీక్షల డెస్క్ 4 ఎక్కడ ఉంది?',
+          'బాబు తదుపరి టీకా ఎప్పుడు?'
+        ],
+        meds: [
+          { name: 'Telma 40 (బీపీ మందు)', visual: '⚪ చిన్న తెల్లటి గుండ్రని బిళ్ళ', time: 'ఉదయం 8:00 • టిఫిన్ తర్వాత' },
+          { name: 'Metformin 500 (షుగర్)', visual: '🟡 పొడవాటి పసుపు బిళ్ళ', time: 'రాత్రి 8:30 • భోజనం తర్వాత' },
+          { name: 'బాబు ఆరవ్ • పోలియో టీకా', visual: '💉 పిల్లల టీకా సమయం', time: 'ఈ శుక్రవారం • ప్రాథమిక ఆరోగ్య కేంద్రం' }
+        ],
+        wayfinding: [
+          { step: '🧪 బ్లడ్ టెస్ట్ ల్యాబ్ (డెస్క్ 4)', dir: 'మెయిన్ ఫార్మసీ దాటి 20 మీటర్లు నేరుగా వెళ్లి, ఆకుపచ్చ స్తంభం వద్ద ఎడమవైపు తిరగండి.' },
+          { step: '🩺 జనరల్ OPD గది 12', dir: 'కుడివైపు ర్యాంప్ ద్వారా మొదటి అంతస్తుకు వెళ్లండి, ఎడమవైపు రెండవ గది.' },
+          { step: '💊 జన ఔషధి ఫార్మసీ', dir: 'గ్రౌండ్ ఫ్లోర్ గేట్ 2 వద్ద, రిజిస్ట్రేషన్ కౌంటర్ పక్కన.' }
+        ]
+      },
+      ta: {
+        code: 'ta-IN',
+        authHeroSub: 'நல்வரவு! மருந்து நினைவூட்டல்கள் மற்றும் அவசர உதவிக்கு உங்கள் விவரங்களை உள்ளிடவும்.',
+        tabRegisterMode: '📝 புதிய பதிவு',
+        tabLoginMode: '🔑 உள்நுழைவு',
+        lblRegName: 'முழு பெயர் *',
+        lblRegAge: 'வயது *',
+        lblRegBlood: 'இரத்த வகை *',
+        lblRegEmail: 'மின்னஞ்சல் முகவரி *',
+        lblRegPhone: 'கைபேசி எண் *',
+        lblRegCity: 'நகரம் / பகுதி *',
+        lblRegConditions: 'உடல்நலக் குறைபாடுகள் / ஒவ்வாமை',
+        lblRegCareName: 'குடும்பப் பராமரிப்பாளர் பெயர் *',
+        lblRegCarePhone: 'அவசர தொலைபேசி எண் *',
+        btnRegSubmit: '✅ விவரங்களைச் சேமித்து உள்ளே செல்லவும்',
+        btnLoginSubmit: '🔓 சேவாவாணியில் உள்நுழையவும்',
+        subtitle: 'இந்திய குடும்பங்களுக்கான குரல் வழி சுகாதாரத் துணைவன்',
+        readScreen: '🔊 திரையைக் கேளுங்கள்',
+        editProfile: '👤 சுயவிவரம் / வெளியேறு',
+        wakeDemo: '🎙️ "ஹே சேவாவாணி" எனக் கூறவும்',
+        callAccess: '📞 அழைக்க 1800-SEVA-VAANI',
+        gpsTop: '📍 அருகிலுள்ள மருத்துவர்கள்',
+        doseCall: '⏰ காலை 8 மணி மருந்து அழைப்பு',
+        tabHome: '💊 வீட்டில்',
+        tabTransit: '🏥 அருகில் மருத்துவர்',
+        tabHospital: '🧭 மருத்துவமனையில்',
+        tabCaregiver: '👨‍👩‍👧 குடும்பத்தினர்',
+        micStatus: 'மைக்கை அழுத்தவும் அல்லது "ஹே சேவாவாணி" எனக் கூறவும்',
+        hdrMeds: 'இன்றைய மருந்துகள் & தடுப்பூசிகள்',
+        hdrDoctors: 'அருகிலுள்ள மருத்துவர்கள் & கிளினிக்குகள்',
+        hdrWayfinding: 'மருத்துவமனை உள்ளே குரல் வழிகாட்டி',
+        hdrCaregiver: 'குடும்ப பராமரிப்பாளர் பக்கம்',
+        prompts: [
+          'காலை உணவுக்குப் பிறகு எந்த மாத்திரை போட வேண்டும்?',
+          'எனக்கு அருகில் இப்போது திறந்திருக்கும் மருத்துவர் யார்?',
+          'இரத்தப் பரிசோதனை டெஸ்க் 4 எங்கே உள்ளது?',
+          'குழந்தையின் அடுத்த தடுப்பூசி எப்போது?'
+        ],
+        meds: [
+          { name: 'Telma 40 (இரத்த அழுத்தம்)', visual: '⚪ சிறிய வெள்ளை வட்ட மாத்திரை', time: 'காலை 8:00 • உணவுக்குப் பின்' },
+          { name: 'Metformin 500 (சர்க்கரை நோய்)', visual: '🟡 நீள்வட்ட மஞ்சள் மாத்திரை', time: 'இரவு 8:30 • உணவுக்குப் பின்' },
+          { name: 'குழந்தை ஆரவ் • போலியோ தடுப்பூசி', visual: '💉 குழந்தை தடுப்பூசி', time: 'இந்த வெள்ளி • ஆரம்ப சுகாதார நிலையம்' }
+        ],
+        wayfinding: [
+          { step: '🧪 இரத்தப் பரிசோதனை (டெஸ்க் 4)', dir: 'பிரதான மருந்தகத்தைத் தாண்டி 20 மீட்டர் நேராகச் சென்று, பச்சை தூணில் இடதுபுறம் திரும்பவும்.' },
+          { step: '🩺 பொது OPD அறை 12', dir: 'வலதுபுற சாய்தளம் வழியாக முதல் தளத்திற்குச் செல்லவும், இடதுபுறம் இரண்டாவது அறை.' },
+          { step: '💊 ஜன் அவுஷதி மருந்தகம்', dir: 'தரைத்தளத்தில் கேட் 2 அருகே, பதிவு கவுண்டருக்குப் பக்கத்தில்.' }
+        ]
+      },
+      ml: {
+        code: 'ml-IN',
+        authHeroSub: 'സ്വാഗതം! മരുന്ന് ഓർമ്മപ്പെടുത്തലുകൾക്കും അടിയന്തര സഹായത്തിനുമായി നിങ്ങളുടെ വിവരങ്ങൾ നൽകുക.',
+        tabRegisterMode: '📝 പുതിയ രജിസ്ട്രേഷൻ',
+        tabLoginMode: '🔑 ലോഗിൻ',
+        lblRegName: 'മുഴുവൻ പേര് *',
+        lblRegAge: 'വയസ്സ് *',
+        lblRegBlood: 'രക്തഗ്രൂപ്പ് *',
+        lblRegEmail: 'ഇമെയിൽ വിലാസം *',
+        lblRegPhone: 'മൊബൈൽ നമ്പർ *',
+        lblRegCity: 'നഗരം / സ്ഥലം *',
+        lblRegConditions: 'ആരോഗ്യ പ്രശ്നങ്ങൾ / അലർജികൾ',
+        lblRegCareName: 'കുടുംബാംഗത്തിന്റെ പേര് *',
+        lblRegCarePhone: 'അടിയന്തര ഫോൺ നമ്പർ *',
+        btnRegSubmit: '✅ വിവരങ്ങൾ സേവ് ചെയ്ത് ആപ്പ് തുറക്കുക',
+        btnLoginSubmit: '🔓 സേവാവാണിയിലേക്ക് ലോഗിൻ ചെയ്യുക',
+        subtitle: 'ഇന്ത്യൻ കുടുംബങ്ങൾക്കായുള്ള ശബ്ദാധിഷ്ഠിത ആരോഗ്യ സഹായി',
+        readScreen: '🔊 സ്ക്രീൻ കേൾക്കുക',
+        editProfile: '👤 പ്രൊഫൈൽ / ലോഗൗട്ട്',
+        wakeDemo: '🎙️ "ഹേ സേവാവാണി" എന്ന് പറയുക',
+        callAccess: '📞 വിളിക്കുക 1800-SEVA-VAANI',
+        gpsTop: '📍 അടുത്തുള്ള ഡോക്ടർമാർ',
+        doseCall: '⏰ രാവിലെ 8 മണി മരുന്ന് കോൾ',
+        tabHome: '💊 വീട്ടിൽ',
+        tabTransit: '🏥 അടുത്തുള്ള ഡോക്ടർ',
+        tabHospital: '🧭 ആശുപത്രിയിൽ',
+        tabCaregiver: '👨‍👩‍👧 കുടുംബം',
+        micStatus: 'മൈക്ക് അമർത്തുക അല്ലെങ്കിൽ "ഹേ സേവാവാണി" എന്ന് പറയുക',
+        hdrMeds: 'ഇന്നത്തെ മരുന്നുകളും വാക്സിനേഷനും',
+        hdrDoctors: 'അടുത്തുള്ള ഡോക്ടർമാരും ക്ലിനിക്കുകളും',
+        hdrWayfinding: 'ആശുപത്രിയ്ക്കുള്ളിലെ ശബ്ദ വഴികാട്ടി',
+        hdrCaregiver: 'കുടുംബാംഗങ്ങളുടെ ഡാഷ്‌ബോർഡ്',
+        prompts: [
+          'പ്രഭാതഭക്ഷണത്തിന് ശേഷം ഏത് ഗുളികയാണ് കഴിക്കേണ്ടത്?',
+          'എന്റെ അടുത്ത് ഇപ്പോൾ തുറന്നിരിക്കുന്ന ഡോക്ടറെ കണ്ടെത്തുക',
+          'രക്തപരിശോധനയ്ക്കുള്ള ഡെസ്ക് 4 എവിടെയാണ്?',
+          'കുഞ്ഞിന്റെ അടുത്ത വാക്സിൻ എന്നാണ്?'
+        ],
+        meds: [
+          { name: 'Telma 40 (രക്തസമ്മർദ്ദം)', visual: '⚪ ചെറിയ വെളുത്ത ഉരുണ്ട ഗുളിക', time: 'രാവിലെ 8:00 • ഭക്ഷണത്തിന് ശേഷം' },
+          { name: 'Metformin 500 (പ്രമേഹം)', visual: '🟡 മഞ്ഞ നിറത്തിലുള്ള ഗുളിക', time: 'രാത്രി 8:30 • അത്താഴത്തിന് ശേഷം' },
+          { name: 'കുഞ്ഞ് ആരവ് • പോളിയോ വാക്സിൻ', visual: '💉 കുട്ടികളുടെ പ്രതിരോധ കുത്തിവയ്പ്പ്', time: 'ഈ വെള്ളിയാഴ്ച • പ്രാഥമികാരോഗ്യ കേന്ദ്രം' }
+        ],
+        wayfinding: [
+          { step: '🧪 ബ്ലഡ് ടെസ്റ്റ് ലാബ് (ഡെസ്ക് 4)', dir: 'പ്രധാന ഫാർമസി കഴിഞ്ഞ് 20 മീറ്റർ നേരെ നടക്കുക, പച്ച തൂണിന് സമീപം ഇടത്തോട്ട് തിരിയുക.' },
+          { step: '🩺 ജനറൽ OPD റൂം 12', dir: 'വലതുവശത്തുള്ള റാമ്പ് വഴി ഒന്നാം നിലയിലേക്ക് പോകുക, ഇടതുവശത്തെ രണ്ടാമത്തെ മുറി.' },
+          { step: '💊 ജൻ ഔഷധി ഫാർമസി', dir: 'താഴത്തെ നിലയിൽ ഗേറ്റ് 2-ന് സമീപം, രജിസ്ട്രേഷൻ കൗണ്ടറിന് അടുത്ത്.' }
+        ]
+      },
+      kn: {
+        code: 'kn-IN',
+        authHeroSub: 'ಸ್ವಾಗತ! ಔಷಧಿ ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ತುರ್ತು ಸಹಾಯಕ್ಕಾಗಿ ನಿಮ್ಮ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.',
+        tabRegisterMode: '📝 ಹೊಸ ನೋಂದಣಿ',
+        tabLoginMode: '🔑 ಲಾಗಿನ್',
+        lblRegName: 'ಪೂರ್ಣ ಹೆಸರು *',
+        lblRegAge: 'ವಯಸ್ಸು *',
+        lblRegBlood: 'ರಕ್ತದ ಗುಂಪು *',
+        lblRegEmail: 'ಇಮೇಲ್ ವಿಳಾಸ *',
+        lblRegPhone: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ *',
+        lblRegCity: 'ನಗರ / ಪ್ರದೇಶ *',
+        lblRegConditions: 'ಆರೋಗ್ಯ ಸಮಸ್ಯೆಗಳು / ಅಲರ್ಜಿಗಳು',
+        lblRegCareName: 'ಕುಟುಂಬದವರ ಹೆಸರು *',
+        lblRegCarePhone: 'ತುರ್ತು ಫೋನ್ ಸಂಖ್ಯೆ *',
+        btnRegSubmit: '✅ ವಿವರಗಳನ್ನು ಉಳಿಸಿ ಆಪ್ ತೆರೆಯಿರಿ',
+        btnLoginSubmit: '🔓 ಸೇವಾವಾಣಿಗೆ ಲಾಗಿನ್ ಆಗಿ',
+        subtitle: 'ಭಾರತೀಯ ಕುಟುಂಬಗಳಿಗಾಗಿ ಧ್ವನಿ ಆಧಾರಿತ ಆರೋಗ್ಯ ಸಂಗಾತಿ',
+        readScreen: '🔊 ಪರದೆಯನ್ನು ಕೇಳಿ',
+        editProfile: '👤 ಪ್ರೊಫೈಲ್ / ಲಾಗ್‌ಔಟ್',
+        wakeDemo: '🎙️ "ಹೇ ಸೇವಾವಾಣಿ" ಎಂದು ಹೇಳಿ',
+        callAccess: '📞 ಕರೆ ಮಾಡಿ 1800-SEVA-VAANI',
+        gpsTop: '📍 ಹತ್ತಿರದ ವೈದ್ಯರು',
+        doseCall: '⏰ ಬೆಳಿಗ್ಗೆ 8 ಗಂ. ಮಾತ್ರೆ ಕರೆ',
+        tabHome: '💊 ಮನೆಯಲ್ಲಿ',
+        tabTransit: '🏥 ಹತ್ತಿರದ ವೈದ್ಯರು',
+        tabHospital: '🧭 ಆಸ್ಪತ್ರೆಯಲ್ಲಿ',
+        tabCaregiver: '👨‍👩‍👧 ಕುಟುಂಬ',
+        micStatus: 'ಮೈಕ್ ಒತ್ತಿರಿ ಅಥವಾ "ಹೇ ಸೇವಾವಾಣಿ" ಎಂದು ಹೇಳಿ',
+        hdrMeds: 'ಇಂದಿನ ಮಾತ್ರೆಗಳು ಮತ್ತು ಲಸಿಕೆಗಳು',
+        hdrDoctors: 'ಹತ್ತಿರದ ವೈದ್ಯರು ಮತ್ತು ಕ್ಲಿನಿಕ್‌ಗಳು',
+        hdrWayfinding: 'ಆಸ್ಪತ್ರೆಯ ಒಳಗಿನ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ',
+        hdrCaregiver: 'ಕುಟುಂಬದವರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+        prompts: [
+          'ತಿಂಡಿಯ ನಂತರ ಯಾವ ಮಾತ್ರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಕು?',
+          'ನನ್ನ ಹತ್ತಿರ ಈಗ ತೆರೆದಿರುವ ವೈದ್ಯರನ್ನು ಹುಡುಕಿ',
+          'ರಕ್ತ ಪರೀಕ್ಷೆಯ ಡೆಸ್ಕ್ 4 ಎಲ್ಲಿದೆ?',
+          'ಮಗುವಿನ ಮುಂದಿನ ಲಸಿಕೆ ಯಾವಾಗ?'
+        ],
+        meds: [
+          { name: 'Telma 40 (ಬಿಪಿ ಮಾತ್ರೆ)', visual: '⚪ ಸಣ್ಣ ಬಿಳಿ ಗುಂಡಗಿನ ಮಾತ್ರೆ', time: 'ಬೆಳಿಗ್ಗೆ 8:00 • ತಿಂಡಿಯ ನಂತರ' },
+          { name: 'Metformin 500 (ಸಕ್ಕರೆ ಕಾಯಿಲೆ)', visual: '🟡 ಹಳದಿ ಬಣ್ಣದ ಮಾತ್ರೆ', time: 'ರಾತ್ರಿ 8:30 • ಊಟದ ನಂತರ' },
+          { name: 'ಮಗು ಆರವ್ • ಪೋಲಿಯೊ ಲಸಿಕೆ', visual: '💉 ಮಕ್ಕಳ ಲಸಿಕೆ ಸಮಯ', time: 'ಈ ಶುಕ್ರವಾರ • ಪ್ರಾಥಮಿಕ ಆರೋಗ್ಯ ಕೇಂದ್ರ' }
+        ],
+        wayfinding: [
+          { step: '🧪 ಬ್ಲಡ್ ಟೆಸ್ಟ್ ಲ್ಯಾಬ್ (ಡೆಸ್ಕ್ 4)', dir: 'ಮುಖ್ಯ ಫಾರ್ಮಸಿ ದಾಟಿ 20 ಮೀಟರ್ ನೇರವಾಗಿ ನಡೆಯಿರಿ, ಹಸಿರು ಕಂಬದ ಬಳಿ ಎಡಕ್ಕೆ ತಿರುಗಿ.' },
+          { step: '🩺 ಜನರಲ್ OPD ಕೊಠಡಿ 12', dir: 'ಬಲಭಾಗದ ರ‍್ಯಾಂಪ್ ಮೂಲಕ ಮೊದಲ ಮಹಡಿಗೆ ಹೋಗಿ, ಎಡಭಾಗದ ಎರಡನೇ ಬಾಗಿಲು.' },
+          { step: '💊 ಜನ ಔಷಧಿ ಫಾರ್ಮಸಿ', dir: 'ನೆಲಮಹಡಿಯಲ್ಲಿ ಗೇಟ್ 2 ರ ಬಳಿ, ನೋಂದಣಿ ಕೌಂಟರ್ ಪಕ್ಕದಲ್ಲಿ.' }
+        ]
+      }
+    };
+
+    let currentLang = 'en';
+    let currentZoom = 1;
+    let isListening = false;
+    let activeRecognition = null;
+    let activeAudioStream = null;
+    let meterAnimId = null;
+
+    let userProfile = {
+      name: 'Smt. Lakshmi Devi',
+      age: '74',
+      blood: 'O+',
+      email: 'lakshmi.family@gmail.com',
+      phone: '+91 98450 12345',
+      city: 'Indiranagar, Bengaluru',
+      conditions: 'Hypertension, Type-2 Diabetes • Allergy: Penicillin',
+      careName: 'Rajesh (Son)',
+      carePhone: '+91 98765 43210'
+    };
+
+    let doctors = [
+      { name: 'Dr. Ramesh Rao • Family Clinic', dist: '0.6 km (7 min walk)', open: 'Open till 9:00 PM', lat: 12.9784, lon: 77.6408 },
+      { name: 'Government Primary Health Centre', dist: '1.2 km (5 min auto)', open: 'Open 24 Hours', lat: 12.9810, lon: 77.6450 },
+      { name: 'Dr. Ananya Sharma • Elder Care & Diabetes', dist: '1.8 km (8 min auto)', open: 'Open till 8:30 PM', lat: 12.9740, lon: 77.6380 }
+    ];
+
+    /* Explicit Microphone Permission & Hardware Check */
+    async function checkInitialMicPermission() {
+      const badge = document.getElementById('micHardwareStatus');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        badge.textContent = '⚠️ Mic API unavailable (Open in Chrome/Edge over HTTPS or localhost)';
+        return;
+      }
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const res = await navigator.permissions.query({ name: 'microphone' });
+          updateMicBadge(res.state);
+          res.onchange = () => updateMicBadge(res.state);
+        } catch (e) {
+          badge.textContent = '🎙️ Mic Status: Click "Enable Microphone" to grant access';
+        }
+      }
+    }
+
+    function updateMicBadge(state) {
+      const badge = document.getElementById('micHardwareStatus');
+      if (state === 'granted') {
+        badge.style.color = '#15803d';
+        badge.textContent = '✅ Microphone Connected & Permitted';
+      } else if (state === 'denied') {
+        badge.style.color = '#b91c1c';
+        badge.textContent = '🚫 Microphone Blocked by Browser — Click "Fix Blocked Mic"';
+      } else {
+        badge.style.color = '#1e3a8a';
+        badge.textContent = '🎙️ Mic Status: Ready — Click "Enable Microphone"';
+      }
+    }
+
+    async function requestMicAccess() {
+      const badge = document.getElementById('micHardwareStatus');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        updateMicBadge('granted');
+        startLiveVolumeMeter(stream);
+        speakText('Microphone connected successfully! You can now speak in your language.');
+        setTimeout(() => stopLiveVolumeMeter(), 4000);
+      } catch (err) {
+        updateMicBadge('denied');
+        badge.textContent = `🚫 Mic Error (${err.name}): Click "Fix Blocked Mic"`;
+        openModal('micHelpModal');
+      }
+    }
+
+    function startLiveVolumeMeter(stream) {
+      stopLiveVolumeMeter();
+      activeAudioStream = stream;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const fill = document.getElementById('audioMeterFill');
+
+      function tick() {
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        if (fill) fill.style.width = Math.min(100, Math.round(avg * 2.2)) + '%';
+        meterAnimId = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    function stopLiveVolumeMeter() {
+      if (meterAnimId) cancelAnimationFrame(meterAnimId);
+      meterAnimId = null;
+      const fill = document.getElementById('audioMeterFill');
+      if (fill) fill.style.width = '0%';
+      if (activeAudioStream) {
+        activeAudioStream.getTracks().forEach(t => t.stop());
+        activeAudioStream = null;
+      }
+    }
+
+    function setAuthMode(mode) {
+      document.getElementById('tabRegisterMode').classList.toggle('active', mode === 'register');
+      document.getElementById('tabLoginMode').classList.toggle('active', mode === 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+    }
+
+    async function voiceFill(inputId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('Speech Recognition requires Chrome or Edge. Please type your detail.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        updateMicBadge('granted');
+        stream.getTracks().forEach(t => t.stop());
+      } catch (err) {
+        updateMicBadge('denied');
+        openModal('micHelpModal');
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = I18N[currentLang].code;
+      rec.onresult = (e) => {
+        let spoken = e.results[0][0].transcript;
+        if (inputId === 'regEmail' || inputId === 'loginIdentifier') {
+          spoken = spoken.toLowerCase().replace(/\s+at\s+/g, '@').replace(/\s+dot\s+/g, '.').replace(/\s+/g, '');
+        }
+        document.getElementById(inputId).value = spoken;
+      };
+      rec.start();
+    }
+
+    function fillDemoUser() {
+      document.getElementById('regName').value = 'Smt. Lakshmi Devi';
+      document.getElementById('regAge').value = '74';
+      document.getElementById('regBlood').value = 'O+';
+      document.getElementById('regEmail').value = 'lakshmi.family@gmail.com';
+      document.getElementById('regPhone').value = '+91 98450 12345';
+      document.getElementById('regCity').value = 'Indiranagar, Bengaluru';
+      document.getElementById('regConditions').value = 'Hypertension, Diabetes • Allergic to Penicillin';
+      document.getElementById('regCareName').value = 'Rajesh (Son)';
+      document.getElementById('regCarePhone').value = '+91 98765 43210';
+    }
+
+    function submitRegistration(e) {
+      e.preventDefault();
+      userProfile = {
+        name: document.getElementById('regName').value.trim(),
+        age: document.getElementById('regAge').value.trim(),
+        blood: document.getElementById('regBlood').value,
+        email: document.getElementById('regEmail').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        city: document.getElementById('regCity').value.trim(),
+        conditions: document.getElementById('regConditions').value.trim() || 'None reported',
+        careName: document.getElementById('regCareName').value.trim(),
+        carePhone: document.getElementById('regCarePhone').value.trim()
+      };
+      localStorage.setItem('sevavaani_user', JSON.stringify(userProfile));
+      enterMainApp();
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('loginIdentifier').value.trim();
+      const nameVal = document.getElementById('loginName').value.trim();
+      const saved = localStorage.getItem('sevavaani_user');
+      if (saved) {
+        userProfile = JSON.parse(saved);
+      }
+      if (nameVal) userProfile.name = nameVal;
+      if (idVal.includes('@')) userProfile.email = idVal;
+      else if (idVal) userProfile.phone = idVal;
+      localStorage.setItem('sevavaani_user', JSON.stringify(userProfile));
+      enterMainApp();
+    }
+
+    function enterMainApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainAppScreen').classList.remove('hidden');
+      syncUserProfileToUI();
+      renderAll();
+      speakText(`Namaste ${userProfile.name}! Welcome to SevaVaani. Tap the microphone to speak or type your question.`);
+    }
+
+    function enterAppIfNeeded() {
+      if (document.getElementById('mainAppScreen').classList.contains('hidden')) {
+        enterMainApp();
+      }
+    }
+
+    function logoutToProfile() {
+      document.getElementById('mainAppScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('regName').value = userProfile.name;
+      document.getElementById('regAge').value = userProfile.age;
+      document.getElementById('regBlood').value = userProfile.blood;
+      document.getElementById('regEmail').value = userProfile.email;
+      document.getElementById('regPhone').value = userProfile.phone;
+      document.getElementById('regCity').value = userProfile.city;
+      document.getElementById('regConditions').value = userProfile.conditions;
+      document.getElementById('regCareName').value = userProfile.careName;
+      document.getElementById('regCarePhone').value = userProfile.carePhone;
+    }
+
+    function syncUserProfileToUI() {
+      document.getElementById('welcomeUserText').innerHTML = `🙏 Namaste, <strong>${userProfile.name}</strong> (${userProfile.age} yrs • ${userProfile.blood})`;
+      document.getElementById('welcomeUserEmail').textContent = `📧 ${userProfile.email} • 📍 ${userProfile.city}`;
+      document.getElementById('locStatus').textContent = `📍 Showing doctors near ${userProfile.city}`;
+      document.getElementById('caregiverProfileBox').innerHTML = `
+        <strong>Patient:</strong> ${userProfile.name} (${userProfile.age} yrs) • <strong>Email:</strong> ${userProfile.email}<br/>
+        <strong>Primary Caregiver:</strong> ${userProfile.careName} (${userProfile.carePhone})
+      `;
+      document.getElementById('emergencyIdDetails').innerHTML = `
+        <div><strong>Patient:</strong> ${userProfile.name} (Age ${userProfile.age})</div>
+        <div><strong>Blood Group:</strong> ${userProfile.blood} | <strong>City:</strong> ${userProfile.city}</div>
+        <div><strong>Conditions / Allergies:</strong> ${userProfile.conditions}</div>
+        <div><strong>Email Backup:</strong> ${userProfile.email}</div>
+        <div><strong>Emergency Caregiver:</strong> ${userProfile.careName} (${userProfile.carePhone})</div>
+      `;
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const btns = document.querySelectorAll('#langButtons .pill-btn');
+      const keys = ['en', 'hi', 'te', 'ta', 'ml', 'kn'];
+      btns.forEach((b, i) => b.classList.toggle('active', keys[i] === lang));
+      renderAll();
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(1.6, Math.max(0.85, +(currentZoom + delta).toFixed(2)));
+      document.documentElement.style.setProperty('--zoom', currentZoom);
+      document.getElementById('zoomVal').textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function switchTab(tab) {
+      ['home', 'transit', 'hospital', 'caregiver'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+    }
+
+    function speakText(text) {
+      const replyEl = document.getElementById('assistantReply');
+      if (replyEl) replyEl.textContent = text;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = I18N[currentLang].code;
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function renderAll() {
+      const t = I18N[currentLang];
+      document.getElementById('authHeroSub').textContent = t.authHeroSub;
+      document.getElementById('tabRegisterMode').textContent = t.tabRegisterMode;
+      document.getElementById('tabLoginMode').textContent = t.tabLoginMode;
+      document.getElementById('lblRegName').textContent = t.lblRegName;
+      document.getElementById('lblRegAge').textContent = t.lblRegAge;
+      document.getElementById('lblRegBlood').textContent = t.lblRegBlood;
+      document.getElementById('lblRegEmail').textContent = t.lblRegEmail;
+      document.getElementById('lblRegPhone').textContent = t.lblRegPhone;
+      document.getElementById('lblRegCity').textContent = t.lblRegCity;
+      document.getElementById('lblRegConditions').textContent = t.lblRegConditions;
+      document.getElementById('lblRegCareName').textContent = t.lblRegCareName;
+      document.getElementById('lblRegCarePhone').textContent = t.lblRegCarePhone;
+      document.getElementById('btnRegSubmit').textContent = t.btnRegSubmit;
+      document.getElementById('btnLoginSubmit').textContent = t.btnLoginSubmit;
+
+      document.getElementById('appSubtitle').textContent = t.subtitle;
+      document.getElementById('btnReadScreen').textContent = t.readScreen;
+      document.getElementById('btnEditProfile').textContent = t.editProfile;
+      document.getElementById('btnWakeDemo').textContent = t.wakeDemo;
+      document.getElementById('btnCallAccess').textContent = t.callAccess;
+      document.getElementById('btnGpsTop').textContent = t.gpsTop;
+      document.getElementById('btnDoseCall').textContent = t.doseCall;
+      document.getElementById('tabHome').textContent = t.tabHome;
+      document.getElementById('tabTransit').textContent = t.tabTransit;
+      document.getElementById('tabHospital').textContent = t.tabHospital;
+      document.getElementById('tabCaregiver').textContent = t.tabCaregiver;
+      if (!isListening) document.getElementById('micStatus').textContent = t.micStatus;
+      document.getElementById('hdrMeds').textContent = t.hdrMeds;
+      document.getElementById('hdrDoctors').textContent = t.hdrDoctors;
+      document.getElementById('hdrWayfinding').textContent = t.hdrWayfinding;
+      document.getElementById('hdrCaregiver').textContent = t.hdrCaregiver;
+
+      syncUserProfileToUI();
+
+      const pBox = document.getElementById('samplePrompts');
+      pBox.innerHTML = '';
+      t.prompts.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'prompt-pill';
+        b.textContent = '💬 ' + p;
+        b.onclick = () => handleQuery(p);
+        pBox.appendChild(b);
+      });
+
+      const mBox = document.getElementById('medList');
+      mBox.innerHTML = '';
+      t.meds.forEach(m => {
+        mBox.innerHTML += `
+          <div class="med-item">
+            <div>
+              <div style="font-weight:800;font-size:1.05rem;">${m.name}</div>
+              <div class="pill-visual">${m.visual}</div>
+              <div style="font-size:0.88rem;color:#475569;margin-top:0.3rem;">⏰ ${m.time}</div>
+            </div>
+            <button class="btn-primary" onclick="speakText('${m.name}. ${m.visual}. ${m.time}')">🔊 Listen</button>
+          </div>`;
+      });
+
+      const wBox = document.getElementById('wayfindingList');
+      wBox.innerHTML = '';
+      t.wayfinding.forEach(w => {
+        wBox.innerHTML += `
+          <div class="med-item">
+            <div>
+              <div style="font-weight:800;font-size:1.02rem;">${w.step}</div>
+              <div style="font-size:0.92rem;color:#334155;margin-top:0.25rem;">${w.dir}</div>
+            </div>
+            <button class="btn-primary" onclick="speakText('${w.step}. ${w.dir}')">🔊 Guide Me</button>
+          </div>`;
+      });
+
+      renderDoctors();
+    }
+
+    function renderDoctors() {
+      const dBox = document.getElementById('doctorList');
+      dBox.innerHTML = '';
+      doctors.forEach(d => {
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.name)}`;
+        dBox.innerHTML += `
+          <div class="doc-item">
+            <div>
+              <div style="font-weight:800;font-size:1.05rem;">${d.name}</div>
+              <div style="font-size:0.9rem;color:#0f766e;font-weight:700;">📍 ${d.dist} • ${d.open}</div>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button class="btn-outline" onclick="speakText('${d.name}, ${d.dist}, ${d.open}')">🔊 Read</button>
+              <button class="btn-primary" onclick="speakText('Appointment slot requested for ${userProfile.name} with ${d.name}. Confirmation sent to ${userProfile.email}.')">🎙️ Voice Book</button>
+              <a class="btn-outline" href="${mapsUrl}" target="_blank">🗺️ Directions</a>
+            </div>
+          </div>`;
+      });
+    }
+
+    function runManualCommand() {
+      const inp = document.getElementById('manualCommandInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      document.getElementById('liveTranscript').textContent = `You asked: "${text}"`;
+      handleQuery(text);
+      inp.value = '';
+    }
+
+    function handleQuery(q) {
+      const lower = q.toLowerCase();
+      const t = I18N[currentLang];
+      if (lower.includes('doctor') || lower.includes('near') || lower.includes('clinic') || lower.includes('डॉक्टर') || lower.includes('డాక్టర్') || lower.includes('மருத்துவர்') || lower.includes('ഡോക്ടർ') || lower.includes('ವೈದ್ಯ')) {
+        switchTab('transit');
+        speakText(`${doctors[0].name} is ${doctors[0].dist} away and ${doctors[0].open}.`);
+      } else if (lower.includes('desk') || lower.includes('blood') || lower.includes('lab') || lower.includes('डेस्क') || lower.includes('డెస్క్') || lower.includes('டெஸ்க்') || lower.includes('ഡെസ്ക്') || lower.includes('ಡೆಸ್ಕ್')) {
+        switchTab('hospital');
+        speakText(`${t.wayfinding[0].step}: ${t.wayfinding[0].dir}`);
+      } else if (lower.includes('vaccine') || lower.includes('polio') || lower.includes('baby') || lower.includes('టీకా') || lower.includes('टीका')) {
+        switchTab('home');
+        speakText(`${t.meds[2].name} — ${t.meds[2].time}.`);
+      } else {
+        switchTab('home');
+        speakText(`${userProfile.name}, take ${t.meds[0].name} — ${t.meds[0].visual}, ${t.meds[0].time}.`);
+      }
+    }
+
+    /* Full getUserMedia + SpeechRecognition Flow with Real-Time Audio Meter */
+    async function toggleVoice() {
+      const orb = document.getElementById('micOrb');
+      const statusEl = document.getElementById('micStatus');
+      const transcriptEl = document.getElementById('liveTranscript');
+
+      if (isListening && activeRecognition) {
+        activeRecognition.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = '⚠️ Microphone not supported here — type your question below.';
+        openModal('micHelpModal');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        updateMicBadge('granted');
+        startLiveVolumeMeter(stream);
+      } catch (err) {
+        updateMicBadge('denied');
+        statusEl.textContent = `🚫 Microphone blocked (${err.name}). Click "Fix Blocked Mic" above.`;
+        openModal('micHelpModal');
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        statusEl.textContent = '✅ Mic audio active, but browser lacks Speech-to-Text. Use Chrome/Edge or type below.';
+        setTimeout(() => stopLiveVolumeMeter(), 3500);
+        return;
+      }
+
+      const rec = new SpeechRec();
+      activeRecognition = rec;
+      rec.lang = I18N[currentLang].code;
+      rec.interimResults = true;
+      rec.continuous = false;
+
+      isListening = true;
+      orb.classList.add('listening');
+      statusEl.textContent = '🔴 Listening now... Speak clearly into your microphone!';
+      transcriptEl.textContent = '';
+
+      let finalSpoken = '';
+      rec.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) finalSpoken += e.results[i][0].transcript;
+          else interim += e.results[i][0].transcript;
+        }
+        transcriptEl.textContent = `Hearing: "${finalSpoken || interim}"`;
+      };
+
+      rec.onerror = (e) => {
+        statusEl.textContent = `⚠️ Speech error (${e.error}). Try speaking again or type below.`;
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        activeRecognition = null;
+        orb.classList.remove('listening');
+        stopLiveVolumeMeter();
+        statusEl.textContent = I18N[currentLang].micStatus;
+        if (finalSpoken.trim()) {
+          transcriptEl.textContent = `You said: "${finalSpoken.trim()}"`;
+          handleQuery(finalSpoken.trim());
+        }
+      };
+
+      rec.start();
+    }
+
+    function detectLocation() {
+      switchTab('transit');
+      const status = document.getElementById('locStatus');
+      if (!navigator.geolocation) {
+        status.textContent = 'GPS unavailable on this browser — showing local clinics.';
+        return;
+      }
+      status.textContent = '📡 Detecting your live GPS location...';
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          status.textContent = `✅ Live GPS Locked (${latitude.toFixed(3)}, ${longitude.toFixed(3)}) — Fetching nearest doctors...`;
+          try {
+            const query = `[out:json][timeout:10];(node["amenity"~"clinic|hospital|doctors"](around:3500,${latitude},${longitude}););out 5;`;
+            const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+            const data = await res.json();
+            if (data.elements && data.elements.length > 0) {
+              doctors = data.elements.slice(0, 4).map((el, idx) => ({
+                name: (el.tags && el.tags.name) ? el.tags.name : `Local Health Clinic #${idx + 1}`,
+                dist: `${(0.4 + idx * 0.5).toFixed(1)} km away`,
+                open: 'Open Now',
+                lat: el.lat,
+                lon: el.lon
+              }));
+              renderDoctors();
+              speakText(`Found ${doctors.length} nearby clinics. Closest is ${doctors[0].name}, ${doctors[0].dist}.`);
+            }
+          } catch (err) {
+            status.textContent = `✅ GPS Locked (${latitude.toFixed(3)}, ${longitude.toFixed(3)}) — Showing nearest partner clinics.`;
+          }
+        },
+        () => {
+          status.textContent = 'Location permission declined — select a city preset above.';
+        }
+      );
+    }
+
+    function loadPresetLocation(label, lat, lon) {
+      document.getElementById('locStatus').textContent = `📍 Showing doctors near ${label}`;
+      doctors = [
+        { name: `Apollo / Govt Polyclinic — ${label.split(',')[0]}`, dist: '0.5 km (6 min walk)', open: 'Open Now', lat, lon },
+        { name: `Dr. Priya Nair • Senior Citizen Clinic (${label.split(',')[0]})`, dist: '1.1 km (4 min auto)', open: 'Open till 9:00 PM', lat, lon },
+        { name: `Jan Aushadhi & General OPD (${label.split(',')[1] || 'City'})`, dist: '1.7 km (7 min auto)', open: 'Open 24 Hours', lat, lon }
+      ];
+      renderDoctors();
+      speakText(`Showing doctors near ${label}. Closest is ${doctors[0].name}.`);
+    }
+
+    function addMedicine() {
+      const name = document.getElementById('inMedName').value.trim();
+      const visual = document.getElementById('inMedVisual').value.trim();
+      const time = document.getElementById('inMedTime').value.trim();
+      if (!name) return;
+      I18N[currentLang].meds.unshift({
+        name,
+        visual: visual || '⚪ Standard tablet',
+        time: time || '9:00 AM • Daily'
+      });
+      document.getElementById('inMedName').value = '';
+      document.getElementById('inMedVisual').value = '';
+      document.getElementById('inMedTime').value = '';
+      renderAll();
+      switchTab('home');
+      speakText(`Added reminder for ${name} to ${userProfile.name}'s schedule.`);
+    }
+
+    function triggerMissedAlert() {
+      speakText(`Caregiver Alert: ${userProfile.name}'s morning tablet was missed twice. Sending urgent alert to ${userProfile.careName} at ${userProfile.carePhone} and ${userProfile.email}.`);
+    }
+
+    function simulateOutboundCall() {
+      const m = I18N[currentLang].meds[0];
+      speakText(`Incoming SevaVaani Reminder Call: Namaste ${userProfile.name}! It is 8 AM. Please take ${m.name}, ${m.visual}, ${m.time}.`);
+    }
+
+    function readFullScreen() {
+      const t = I18N[currentLang];
+      speakText(`Namaste ${userProfile.name}. ${t.meds[0].name}, ${t.meds[0].visual}, ${t.meds[0].time}.`);
+    }
+
+    function readEmergencyIdAloud() {
+      speakText(`Emergency ID: ${userProfile.name}, age ${userProfile.age}, Blood group ${userProfile.blood}, located in ${userProfile.city}. Conditions: ${userProfile.conditions}. Emergency contact: ${userProfile.careName}, ${userProfile.carePhone}.`);
+    }
+
+    function triggerWakePopup() {
+      openModal('wakeModal');
+      speakText(`Hi ${userProfile.name}, I'm SevaVaani! How can I help you today?`);
+    }
+
+    function pressIvr(key) {
+      const m = I18N[currentLang].meds[0];
+      const map = {
+        '1': `${userProfile.name}, today's medicine: ${m.name}, ${m.visual}, ${m.time}.`,
+        '2': `Nearest clinic in ${userProfile.city}: ${doctors[0].name}, ${doctors[0].dist}.`,
+        '3': `Connecting voice alert to ${userProfile.careName} at ${userProfile.carePhone} now.`,
+        '4': 'Baby Aarav Polio booster is scheduled this Friday at Primary Health Centre.',
+        '5': I18N[currentLang].wayfinding[0].dir,
+        '9': `Emergency 108 Ambulance alert triggered for ${userProfile.name} in ${userProfile.city}.`
+      };
+      const msg = map[key] || 'Option selected.';
+      document.getElementById('ivrOutput').textContent = `"${msg}"`;
+      speakText(msg);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    const savedProfile = localStorage.getItem('sevavaani_user');
+    if (savedProfile) {
+      userProfile = JSON.parse(savedProfile);
+      document.getElementById('loginIdentifier').value = userProfile.email || userProfile.phone;
+      document.getElementById('loginName').value = userProfile.name;
+    }
+    checkInitialMicPermission();
+    renderAll();
+  </script>
+</body>
+</html>
